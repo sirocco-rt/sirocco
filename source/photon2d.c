@@ -546,9 +546,13 @@ translate_in_wind (WindPtr w, PhotPtr p, double tau_scat, double *tau, int *nres
       }
     }
 
-    p->nres = *nres;
-    if (p->nres > -1 && p->nres < nlines)
-      p->line_res = p->nres;
+    /* only update the photon nres if an interaction occurred */
+    if (istat == P_SCAT)
+    {
+      p->nres = *nres;
+      if (p->nres > -1 && p->nres < nlines)
+        p->line_res = p->nres;
+    }
   }
 
   p->istat = istat;

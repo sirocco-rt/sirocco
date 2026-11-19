@@ -109,7 +109,7 @@ calculate_ds (WindPtr w, PhotPtr p, double tau_scat, double *tau, int *nres, dou
   ds_current = 0;
   init_dvds = 0;
   dvds1 = dvds2 = 0.0;
-  *nres = -1;
+  *nres = NRES_NOT_SET;          /* no interaction on this step (yet) */
   *istat = P_INWIND;
 
   if (running_tau < 0.0)
@@ -1161,6 +1161,11 @@ scatter (PhotPtr p, int *nres, int *nnscat)
     p->freq = lin_ptr[*nres]->freq;
   }
 
+  /* if the packet was destroyed in some way by a sink or error, return from scatter, this weight is then zeroed later */
+  if (p->istat == P_ERROR_MATOM || p->istat == P_LOFREQ_FF || p->istat == P_ADIABATIC)
+  {
+    return (0);
+  }
 
   /* Now determine the direction of the scattered photon, for electrons scattering (-1), ff emision (-2), or
      bound free emission (>NLINES), allowing depending on the scattering mode for thermal trapping. 
@@ -1177,7 +1182,7 @@ scatter (PhotPtr p, int *nres, int *nnscat)
 
     compton_scatter (p);
   }
-  else if (*nres == NRES_FF || *nres > NRES_BF || geo.scatter_mode == SCATTER_MODE_ISOTROPIC)
+  else if (*nres < 0 || *nres > NLINES || geo.scatter_mode == SCATTER_MODE_ISOTROPIC)
   {
     randvec (z_prime, 1.0);
     stuff_v (z_prime, p->lmn);
@@ -1194,7 +1199,7 @@ scatter (PhotPtr p, int *nres, int *nnscat)
 
 
   /* If we are in macro-atom mode, add the photon to the created wind spectrum.  For simple
-     atoms the wind spectrum is constructed in sectra.c */
+     atoms the wind spectrum is constructed in spectra.c */
 
   if (geo.rt_mode == RT_MODE_MACRO && *nres != NRES_ES)
   {
@@ -1202,11 +1207,10 @@ scatter (PhotPtr p, int *nres, int *nnscat)
     spec_add_one (p, SPEC_CWIND);
   }
 
-/*Now calculate the momentum transfer.  What follows appears to be
+/* Now calculate the momentum transfer.  What follows appears to be
 correct only if there was no energy absorbed at the scattering site.
 The rest of this is only needed during ionization cycles, before the wind itself
-if fixed.  
-*/
+if fixed. */
 
 
 
