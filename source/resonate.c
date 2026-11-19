@@ -1161,12 +1161,6 @@ scatter (PhotPtr p, int *nres, int *nnscat)
     p->freq = lin_ptr[*nres]->freq;
   }
 
-  /* if the packet was destroyed in some way by a sink or error, return from scatter, this weight is then zeroed later */
-  if (p->istat == P_ERROR_MATOM || p->istat == P_LOFREQ_FF || p->istat == P_ADIABATIC)
-  {
-    return (0);
-  }
-
   /* Now determine the direction of the scattered photon, for electrons scattering (-1), ff emision (-2), or
      bound free emission (>NLINES), allowing depending on the scattering mode for thermal trapping. 
      Note that this portion of the code is identical for both simple and macro atoms, except for the fact
@@ -1194,8 +1188,15 @@ scatter (PhotPtr p, int *nres, int *nnscat)
 
 
   /* Finally put everything back in the observer frame */
-
   local_to_observer_frame (p, p);
+
+  /* if the packet was destroyed in some way by a sink or error, return from scatter, 
+     this weight is then zeroed later. returning avoids adding these packets to spectrum 
+     or momentum transfer */
+  if (p->istat == P_ERROR_MATOM || p->istat == P_LOFREQ_FF || p->istat == P_ADIABATIC)
+  {
+    return (0);
+  }
 
 
   /* If we are in macro-atom mode, add the photon to the created wind spectrum.  For simple
