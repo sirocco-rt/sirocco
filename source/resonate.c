@@ -417,8 +417,8 @@ calculate_ds (WindPtr w, PhotPtr p, double tau_scat, double *tau, int *nres, dou
  * @return     The process that cause the photon to stop/scatter at a particular
  * point
  *
- *  * -1 implies electron scattering
- *  * -2 implies free-free
+ *  * NRES_ES (-1) implies electron scattering
+ *  * NRES_FF (-2) implies free-free
  *  * Greater that NLINES implies a specific photionization process was responsible  
  *
  * @details
@@ -461,12 +461,12 @@ select_continuum_scattering_process (double kap_cont, double kap_es, double kap_
   /* First check for electron scattering. */
   if (kap_es > threshold)
   {                             /* electron scattering event occurred (SS) */
-    nres = -1;                  // flag electron scatterin (SS)
+    nres = NRES_ES;             // flag electron scatterin (SS)
   }
   /* Now check for ff. */
   else if ((kap_es + kap_ff) > threshold)
   {
-    nres = -2;
+    nres = NRES_FF;
   }
   /* Now check for bf. */
   else

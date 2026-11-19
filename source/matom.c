@@ -53,8 +53,8 @@ int matom_cycle = -1;
  *
  * ###Notes###
  *
- * in macro atom mode, nres = -1 indicates electron scattering,
- * nres = -2 indicates ff, and nres > NLINES indicates bound-free.
+ * in macro atom mode, nres = NRES_ES indicates electron scattering,
+ * nres = NRES_FF indicates ff, and nres > NLINES indicates bound-free.
  * [nres == NLINES is never used. Note also that NLINES is the *max* number of lines, whereas nlines
  * is the *actual* number of lines. So, actually, it's not just nres = NLINES that's never used, but
  * the entire range of nlines <= nres <= NLINES]
@@ -1105,7 +1105,7 @@ kpkt (PhotPtr p, int *nres, int *escape, int mode)
       Error ("kpkt: Destroying kpkt by adiabatic cooling even though it is turned off.\n");
     }
     *escape = TRUE;
-    *nres = NRES_FF;
+    *nres = NRES_SINK;
     p->istat = P_ADIABATIC;
 
     return (0);

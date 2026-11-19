@@ -76,7 +76,7 @@ photo_gen_disk (PhotPtr p, double weight, double f1, double f2, int spectype, in
     p[i].w = weight;
     p[i].istat = p[i].nscat = p[i].nrscat = p[i].nmacro = 0;
     p[i].tau = 0;
-    p[i].nres = p[i].line_res = -1;     // It's a continuum photon
+    p[i].nres = p[i].line_res = NRES_SOURCE;    // It's a source photon
     p[i].nnscat = 1;
     p[i].np = istart + i;
     if (geo.reverb_disk == REV_DISK_UNCORRELATED)
