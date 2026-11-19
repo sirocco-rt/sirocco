@@ -1544,6 +1544,7 @@ p_dummy, *PhotPtr;
 #define NRES_FF (-2)
 #define NRES_NOT_SET (-3)
 #define NRES_BF NLINES
+#define NRES_BF_SIMPLE (-3)            /**< bound-free emission from photo_gen_wind (simple atoms); continuum not recorded */
 
 extern PhotPtr photmain;               /**< A pointer to all of the photons that have been created in a subcycle. Added to ease
                                         breaking the main routine of sirocco into separate rooutines for inputs and

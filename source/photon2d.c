@@ -487,7 +487,7 @@ translate_in_wind (WindPtr w, PhotPtr p, double tau_scat, double *tau, int *nres
     {
       xplasma->derived.nscat_es++;
     }
-    if (p->nres > NLINES)
+    if (p->nres > NLINES || p->nres == NRES_BF_SIMPLE)
     {
       xplasma->derived.nscat_bf++;
     }

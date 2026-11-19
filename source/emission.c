@@ -61,6 +61,8 @@
  *           electron scattering, and this is assigned nres = -1. The only valid values
  *           of nres in non-macro-atom mode are therefore nres = -1 and 0 <= nres <= nlines-1
  *           (with the lattter range covering the lines).
+ *           Photons created here by ff and fb emission are labelled NRES_FF and NRES_BF_SIMPLE
+ *           so that extract() does not mistake them for electron-scattered photons.
  *
  *           in macro atom mode, nres = -1 indicates electron scattering,
  *           nres = -2 indicates ff, and nres > NLINES indicates bound-free.
@@ -370,6 +372,7 @@ photo_gen_wind (PhotPtr p, double weight, double freqmin, double freqmax, int ph
       if (np < photstart + ptype[nplasma][FREE_FREE])
       {
         p[np].freq = one_ff (&plasmamain[nplasma], freqmin, freqmax);
+        p[np].nres = NRES_FF;   /* not NRES_ES: extract() would otherwise treat it as electron scattered */
         if (p[np].freq <= 0.0)
         {
           Error_silent
@@ -381,6 +384,7 @@ photo_gen_wind (PhotPtr p, double weight, double freqmin, double freqmax, int ph
       else if (np < photstart + ptype[nplasma][FREE_FREE] + ptype[nplasma][FREE_BOUND])
       {
         p[np].freq = one_fb (&plasmamain[nplasma], freqmin, freqmax);
+        p[np].nres = NRES_BF_SIMPLE;   /* not NRES_ES: extract() would otherwise treat it as electron scattered */
       }
       else
       {
