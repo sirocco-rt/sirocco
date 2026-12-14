@@ -338,7 +338,7 @@ convergence (PlasmaPtr xplasma)
     {
       /* In macro-atom mode, the gross collisional terms can be much larger than everything else 
          while nearly cancelling, so the convergence check passes when we are really far from 
-         radiative equilibrium. The solution is to still calculate the net rate on the top but on 
+         true thermal balance. The solution is to still calculate the net rate on the top but on 
          the bottom we have the total radiative heating and cooling plus the net collisional term. 
          This reduces to more or less the old check when the collisional terms are small. */
       heat_macro_coll = xplasma->est.heat_lines_macro + xplasma->est.heat_qrecomb_macro;
@@ -570,6 +570,8 @@ one_shot (PlasmaPtr xplasma, int mode)
   if ((geo.rt_mode == RT_MODE_MACRO && xplasma->est.heat_tot > 0.0 &&
        heat_coll_tot > COUPLED_TE_MIN_FRAC * xplasma->est.heat_tot) || modes.coupled_te)
     xplasma->derived.coupled_te = TRUE;
+  else
+    xplasma->derived.coupled_te = FALSE;
 
   gain = xplasma->derived.gain;
 
@@ -577,11 +579,11 @@ one_shot (PlasmaPtr xplasma, int mode)
 
   if (modes.zeus_connect == TRUE || modes.fixed_temp == TRUE)
   {
-    // Special handling for rad_hydro where we do not want temperature uptdated.
+    // Special handling for rad_hydro where we do not want temperature updated.
     te_new = te_old;
     xxxplasma = xplasma;
     zero_emit (te_old);
-    xplasma->derived.coupled_te = FALSE; /* book-keeping so flag reflects calculation, not used */
+    xplasma->derived.coupled_te = FALSE;        /* book-keeping so flag reflects calculation, not used */
   }
 
   else if (xplasma->derived.coupled_te == TRUE)
