@@ -898,7 +898,7 @@ photo_gen_star (PhotPtr p, double r, double t, double weight, double f1, double 
     p[i].istat = p[i].nscat = p[i].nrscat = p[i].nmacro = 0;
     p[i].grid = 0;
     p[i].tau = 0.0;
-    p[i].nres = p[i].line_res = -1;     // It's a continuum photon
+    p[i].nres = p[i].line_res = NRES_SOURCE;    // It's a continuum photon
     p[i].nnscat = 1;
 
     if (spectype == SPECTYPE_BB)

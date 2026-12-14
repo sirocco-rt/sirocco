@@ -1547,7 +1547,10 @@ p_dummy, *PhotPtr;
 #define NRES_FF (-2)
 #define NRES_NOT_SET (-3)
 #define NRES_BF NLINES
-
+#define NRES_BF_SIMPLE (-4)            /**< bound-free emission from photo_gen_wind (simple atoms); continuum not recorded */
+#define NRES_SOURCE (-5)               /**< the value given to photons when they are emitted from photon sources */    
+#define NRES_KPKT (-6)                 /**< a placeholder value used for kpkt() calls */
+#define NRES_SINK (-7)                 /**< nres for packets destroyed by sink terms */
 extern PhotPtr photmain;               /**< A pointer to all of the photons that have been created in a subcycle. Added to ease
                                         breaking the main routine of sirocco into separate rooutines for inputs and
                                         running the program */

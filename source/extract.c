@@ -112,7 +112,7 @@ extract (WindPtr w, PhotPtr p, int itype)
 
   if (itype == PTYPE_WIND)
   {
-    if (geo.scatter_mode == SCATTER_MODE_THERMAL && p_in.nres <= NLINES && p_in.nres > -1)
+    if (geo.scatter_mode == SCATTER_MODE_THERMAL && p_in.nres < NLINES && p_in.nres > -1)
     {
       /* Bound - Bound Scattering 
 
@@ -281,19 +281,16 @@ extract (WindPtr w, PhotPtr p, int itype)
 
 
 
-    /* At this stage, we are in the local frame for
-       photons which are from the wind or the star.
+    /* At this stage, we are in the local frame for photons which are from the wind or the star.
 
        pp is the photon we are going to extract
 
+       This next section applies angular reweighting to the photons. Note that photons
+       have already been frequency shifted prior to entering extract. For disk and central
+       object photons, see Eqn 2.19 Knigge's thesis. 
+    */
 
-       * Re-weight the photons. Note that photons
-       * have already been frequency shifted prior
-       * to entering extract. For disk and central
-       * object photons, see Eqn 2.19 Knigge's
-       * thesis
-     */
-
+    /* first we have photons that came from star, BH or BL that are emitted from a sphere with an Eddington approximation*/
     if (itype == PTYPE_STAR || itype == PTYPE_BL || (itype == PTYPE_AGN && geo.pl_geometry == PL_GEOMETRY_SPHERE))
     {
       stuff_v (pp.x, x);
@@ -301,21 +298,25 @@ extract (WindPtr w, PhotPtr p, int itype)
       zz = fabs (dot (x, pp.lmn));
       pp.w *= zz * (2.0 + 3.0 * zz);
     }
+    /* photons from the disk also have an Eddington approximation */
     else if (itype == PTYPE_DISK)
     {
-
       zz = fabs (pp.lmn[2]);
       pp.w *= zz * (2.0 + 3.0 * zz);
 
     }
-    else if (pp.nres == NRES_ES)
+    /* photons from the wind that have scattered off electrons need to be reweighted for Compton scattering */
+    else if (pp.nres == NRES_ES && itype == PTYPE_WIND)
     {
-      /* Reweight for electron scattering */
+      /* Reweight for electron scattering. Only photons extracted after a wind
+         interaction qualify: freshly generated photons from non-sphere AGN
+         geometries also carry nres = -1 (= NRES_ES) but have not scattered,
+         and as isotropic emitters need no reweighting. */
 
-      double x1;
+      double hnu_over_mc2;
 
-      x1 = PLANCK * p_in.freq / MELEC / VLIGHT / VLIGHT;
-      if (x1 < 0.0001)
+      hnu_over_mc2 = PLANCK * p_in.freq / MELEC / VLIGHT / VLIGHT;
+      if (hnu_over_mc2 < 0.0001)
       {
         zz = dot (pp.lmn, p_in.lmn);
         pp.w *= 0.75 * (1 + zz * zz);
@@ -323,37 +324,17 @@ extract (WindPtr w, PhotPtr p, int itype)
 
       else
       {
-
         compton_reweight (&p_in, &pp);
-
       }
-
-
-
-
-
-
     }
-    else if (pp.nres > -1 && pp.nres < NLINES)
+    else if (itype == PTYPE_WIND)
     {
-
       /*
-       * It was a wind photon.  In this
-       * case, what we do depends on
-       * whether it is a photon which arose
-       * via line radiation or some other
-       * process.
-       * 
-       * If
-       * geo.scatter_mode==SCATTER_MODE_ISOTR
-       * OPIC then there is no need to
-       * reweight.  This is the isotropic
-       * assumption.  Otherwise, one needs
-       * to reweight
-       * 
+       * It was a wind photon. All processes are assumed isotropic, unless 
+       * its a line photon and geo.scatter_mode==SCATTER_MODE_THERMAL.
        */
 
-      if (geo.scatter_mode == SCATTER_MODE_THERMAL)
+      if (pp.nres > -1 && pp.nres < NLINES && geo.scatter_mode == SCATTER_MODE_THERMAL)
       {
         dvds = dvwind_ds_cmf (&pp);
         ishell = pp.grid;
@@ -363,6 +344,8 @@ extract (WindPtr w, PhotPtr p, int itype)
         tau = 0.0;
       }
     }
+    /* if we got here then we have a photon from another isotropic source (for example, 
+       an AGN with geo.pl_geometry == PL_GEOMETRY_ISO, and no reweighting is needed */
 
 
 

@@ -280,7 +280,7 @@ delay_dump (PhotPtr p, int np)
 int
 delay_dump_single (PhotPtr pp, int i_spec)
 {
-  if (geo.reverb_filter_lines == -1 && pp->nres == -1)
+  if (geo.reverb_filter_lines == -1 && pp->nres < 0)
   {
     //If we're filtering out continuum photons and this is a continuum photon, throw it away.
     return (1);

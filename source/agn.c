@@ -396,7 +396,7 @@ photo_gen_agn (PhotPtr p, double r, double alpha, double weight, double f1, doub
     p[i].istat = p[i].nscat = p[i].nrscat = p[i].nmacro = 0;    //Initialise status, number of scatters and number of resonant scatters
     p[i].grid = 0;              //Set the grid number to zero 
     p[i].tau = 0.0;             //Set the opacity seen by the photon to zero
-    p[i].nres = -1;             // It's a continuum photon - so it is not made in a resonance
+    p[i].nres = NRES_SOURCE;    // Initialise nres to be that at source
     p[i].nnscat = 1;            // Set to one scatter
 
     if (spectype == SPECTYPE_BB)        //Blackbody spectrum, we use the supplied temperature
