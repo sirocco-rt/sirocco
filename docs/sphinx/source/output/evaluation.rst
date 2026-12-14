@@ -19,12 +19,26 @@ To estimate whether a a model calculation has reached a steady state, SIROCCO ca
     \left | \frac{T_r^n-T_r^{n-1}}{T_r^n+T_r^{n-1}} \right | < \epsilon
 
 .. math::
-    \left | 
-    \frac{\mathrm{Heat_{tot}}^n- \mathrm{Cooling_{tot}}^{n}}
-    {\mathrm{Heat_{tot}}^n + \mathrm{Cooling_{tot}}^{n}} 
-    \right | <\epsilon
+    \frac{\left | \mathrm{Heat_{tot}}^n - \mathrm{Cooling_{tot}}^{n} \right |}
+    {\mathrm{Heat_{tot}}^n + \mathrm{Cooling_{tot}}^{n}} < \epsilon
 
-where :math:`\epsilon = 0.05`, it is flagged as converged. 
+where :math:`\epsilon = 0.05`, it is flagged as converged.
+
+In macro-atom mode the heating and cooling test is instead
+
+.. math::
+    \frac{\left | \mathrm{Heat_{tot}}^n - \mathrm{Cooling_{tot}}^{n} \right |}
+    {\left | \mathrm{Heat_{r}}^n \right | + \left | \mathrm{Cooling_{r}}^{n} \right |
+    + \left | \mathrm{Heat_{coll}}^n - \mathrm{Cooling_{coll}}^{n} \right |} < \epsilon
+
+Here :math:`\mathrm{Heat_{coll}}` and :math:`\mathrm{Cooling_{coll}}` are the macro-atom
+collisional heating (collisional de-excitation and three-body recombination) and cooling
+(collisional excitation and ionization), and :math:`\mathrm{Heat_{r}}` and
+:math:`\mathrm{Cooling_{r}}` are all the other heating and cooling. In dense cells the
+collisional terms can be much larger than everything else while nearly cancelling. With
+them in the denominator, the test would pass even when the cell is far from thermal
+balance, so only their net contribution is included. The test reduces to the first form
+when the collisional terms are small, and it always lies between 0 and 1.
 
 It is rare that all of the cells in a model will satisfy all of these criteria.  That is is because the number photons passing that pass through a cell vary considerably and the statistical  noise depends on the the number of photons. It is important to note that the photons that contribute most to the spectra of an object will be those which have the most photons passing through them.  Typically, we consider a model to be well converged if 90% of the cells are converged by this criterion.
 
