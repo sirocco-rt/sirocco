@@ -88,6 +88,7 @@ main (int argc, char **argv)
   create_translate_test_suite ();
   create_macro_estimators_test_suite ();
   create_atomic_data_test_suite ();
+  create_alpha_sp_test_suite ();
   create_polarization_test_suite ();
 
   /* Run the test suites */

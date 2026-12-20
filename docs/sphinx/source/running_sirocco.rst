@@ -112,6 +112,8 @@ which may be useful in certain special cases.  These include:
 
 -no-matrix-storage
   Do not store macro-atom transition matrices if using the macro-atom line transfer and the matrix matom_transition_mode.
+  This saves memory, but each matrix is then recomputed whenever it is needed, which is slow for large
+  atoms; for those, ``Matom_transition_mode`` ``mc_jumps`` is usually the better choice.
 
 -no-shared-memory
   Give every MPI process its own copy of the wind, plasma and macro-atom grids instead of
@@ -124,6 +126,16 @@ which may be useful in certain special cases.  These include:
 
 -include_partial_cells
   Include wind cells that are only partially filled by the wind
+
+-coupled_te
+  Use the coupled temperature solve in every cell. In macro-atom mode the electron temperature
+  is normally found with the ion and level populations held fixed. In dense cells, where macro-atom
+  collisional de-excitation and three-body recombination dominate the heating, the collisional
+  heating and cooling then cancel at the old temperature, so the temperature hardly changes. 
+  The coupled mode re-solves the macro-atom  populations at each trial temperature. 
+  It is always used in cells where these collisional terms are more than half of the
+  total heating. This switch extends it to all cells; can cause a factor ~2 slow down in ionization 
+  calculation.
 
 -xtest
   Instead of running sirocco, call the routine xtest so that one can diagnose issues associted with the 
