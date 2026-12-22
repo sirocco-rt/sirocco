@@ -7,7 +7,7 @@ bin/windsave2table*
 bin/rad_hydro*
 bin/inspect_wind*
 bin/modify_wind*
-
+bin/hydro2sirocco*
 
 # Run files
 *.spec*
@@ -81,6 +81,7 @@ wiki/
 *~
 *.DS_Store
 **/*foo.txt
+*.ipynb_checkpoints*
 
 # some gsl files
 *.Plo
@@ -109,6 +110,8 @@ source/templates.h.old
 *.log_spec_tot
 *.log_spec_tot_wind
 *.spec_tot
+*.log_spec*
+*.spec_wind
 *.rdpar
 *.sig
 *.out.pf
@@ -129,4 +132,4 @@ scratch/
 # files from sed or other -e modifier
 *-e 
 
-
+*.gcno
