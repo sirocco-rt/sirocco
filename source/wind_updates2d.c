@@ -810,8 +810,8 @@ calc_macro_recomb_and_kpkt_rates (void)
   int n_stop;
   int n_cells;
   int escape;
-  double alpha[3];
   struct photon pdummy;
+  double alpha[3];
 
   /* calculating recomb_sp and recomb_simple is expensive due to calls to
    * `alpha_sp()` , so this is done in parallel */

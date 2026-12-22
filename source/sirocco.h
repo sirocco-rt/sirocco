@@ -1121,6 +1121,9 @@ typedef struct plasma_derived
   /**< Individual convergence checks */
   int converge_whole, converging;
   /**< converge_whole is the sum of the individual convergence checks. */
+  int coupled_te;               /**< TRUE if one_shot used the coupled t_e solve (calc_te_coupled)
+                                 * for this cell in the current ionization cycle. Set in one_shot,
+                                 * used by convergence to decide how to damp the gain. */
 
   /* Per-ion derived quantities (dynamically allocated) */
   int *scatters;                /**<  The number of scatters in this cell for each ion. */
@@ -1422,7 +1425,7 @@ extern macro_blocks macro_block_ptrs;
 //These constants are used in the various routines which compute ionization state
 #define SAHA (2. * pow (2. * PI * MELEC * BOLTZMANN / (PLANCK * PLANCK), 1.5))     /**<  2 (2 pi m_e k / h^2)^(3/2), from the constants of constants.h */
 #define MAXITERATIONS	200     /**< /The number of loops to do to try to converge in ne */
-#define FRACTIONAL_ERROR 0.03   /**< The change in n_e which causes a break out of the loop for ne */
+#define FRACTIONAL_ERROR 1e-3   /**< The change in n_e which causes a break out of the loop for ne */
 #define THETAMAX	 1e4    /**< Used in initial calculation of n_e */
 #define MIN_TEMP	100.    /**<  ??? this is another minimum temperature, which is
                                   * used in saha.c and variable_temperature.c )
@@ -1623,7 +1626,7 @@ typedef struct spectrum
                                   * 1.0 otherwise */
   int nphot[NSTAT];             /**<  Used to help define what happened to photons when trying
                                   * to construct this particular spectrum */
-  int nscat;                    /**<  nscat>MAXSCAT -> select everything
+  int nscat;                    /**<  nscat>=MAXSCAT -> select everything
                                   *  0 < nscat < MAXScat select only those photons which have
                                   *  scattered nscat times, number of scattering photons in
                                   * spectrum, if nscat is negative
@@ -1882,6 +1885,10 @@ struct advanced_modes
                                   that make it less useful than it might seem. */
   int no_macro_pops_for_ions;     /* if true, then use the ion densities from the ionization mode
                                      for macro-atoms, rather than from macro_pops */
+  int coupled_te;                 /**< when TRUE, force re-solve of the ionization (including matom level
+                                   * populations) at each trial temperature when matching heating and
+                                   * cooling. when FALSE, this only happens when collisions dominate
+                                   */
   int bf_integration;             /**< How the integrals over bound-free cross sections for macro atoms
                                     * (alpha_sp, the band-limited alpha_sp, and the dilute black-body
                                     * estimators) are done: BF_INTEG_EXACT, BF_INTEG_SUM or BF_INTEG_GSL.
