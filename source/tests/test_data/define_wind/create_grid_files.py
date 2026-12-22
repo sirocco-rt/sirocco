@@ -69,8 +69,10 @@ gradient_parameters = [
 
 # do it for all models found in working directory
 for model, file in zip(model_names, master_files):
-    master_df = pandas.read_csv(file, delim_whitespace=True)
-    gradient_df = pandas.read_csv(f"{model}.gradient.txt", delim_whitespace=True)
+    # sep=r"\s+" replaces delim_whitespace=True, which pandas 3 removed. comment="#" skips the
+    # "# coord_system:" line that some versions of windsave2table write before the column names
+    master_df = pandas.read_csv(file, sep=r"\s+", comment="#")
+    gradient_df = pandas.read_csv(f"{model}.gradient.txt", sep=r"\s+", comment="#")
 
     if model == "star":
         print(model, master_df.columns, gradient_df.columns)
