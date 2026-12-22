@@ -131,7 +131,10 @@ def mean_ion(root, el):
     Calculate the mean ionization level in the (single) wind cell, 
     from the windsave2table file root.el.frac.txt
     """
-    tab = np.genfromtxt("{}.{}.frac.txt".format(root, el), names=True)
+    # windsave2table on x3d writes a "# coord_system:" line before the column names; skip it
+    with open("{}.{}.frac.txt".format(root, el)) as f:
+        lines = [line for line in f if not line.startswith("# coord_system")]
+    tab = np.genfromtxt(lines, names=True)
     fracs = np.array([tab[c] for c in tab.dtype.names if c[0] == "i" and c[1:].isdigit()]).T[tab["inwind"] == 0][0]
     return (np.sum(np.arange(1, len(fracs) + 1) * fracs) - 1) / (len(fracs) - 1)
 
