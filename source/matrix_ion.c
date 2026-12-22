@@ -395,6 +395,11 @@ matrix_ion_populations (PlasmaPtr xplasma, int mode)
 
   if (n_charge_exchange > 0)
   {
+    /* heat_tot already contains the previous value of heat_ch_ex (zero at the start of a cycle),
+       so replace it rather than adding the new value on top. Otherwise repeated calls in one
+       cycle (IONMODE_MATRIX_MULTISHOT, or each trial temperature of the coupled t_e solve)
+       would count the charge exchange heating several times */
+    xplasma->est.heat_tot -= xplasma->est.heat_ch_ex;
     xplasma->est.heat_ch_ex = ch_ex_heat (&wmain[xplasma->nwind], xplasma->state.t_e);  //Compute the charge exchange heating
     xplasma->est.heat_tot += xplasma->est.heat_ch_ex;
   }
