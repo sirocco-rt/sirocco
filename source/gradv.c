@@ -124,7 +124,8 @@ dvwind_ds_cmf (PhotPtr p)
     if (rel_mode == REL_MODE_FULL)
     {
       observer_to_local_frame_velocity (v2, v1, dv);
-      dvds = length (dv) / ds;
+      /* only the component of the velocity change along the photon's path matters */
+      dvds = fabs (dot (dv, pp.lmn)) / ds;
     }
     else
     {
