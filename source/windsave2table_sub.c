@@ -1569,7 +1569,8 @@ get_one (int ndom, char variable_name[])
       }
       else if (strcmp (variable_name, "matom_emiss") == 0)
       {
-        if (macromain != NULL)
+        /* Cells outside the wind share a dummy plasma cell, which has no macro-atom emissivities */
+        if (macromain != NULL && wmain[n + nstart].inwind >= 0)
         {
           int m;
           for (m = 0; m < nlevels_macro; m++)
