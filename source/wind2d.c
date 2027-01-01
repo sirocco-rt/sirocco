@@ -19,6 +19,7 @@
 #include "sirocco.h"
 
 int wig_n;
+int wig_ndom = -1;
 double wig_x, wig_y, wig_z;
 
 /**********************************************************/
@@ -61,7 +62,8 @@ where_in_grid (int ndom, double x[])
   int n;
 
 
-  if (wig_x != x[0] || wig_y != x[1] || wig_z != x[2])  // Calculate if new position
+  /* Calculate if this is a new position, or the same position in a different domain */
+  if (wig_ndom != ndom || wig_x != x[0] || wig_y != x[1] || wig_z != x[2])
   {
 
     if (zdom[ndom].coord_type == CYLIND)
@@ -90,6 +92,7 @@ where_in_grid (int ndom, double x[])
     wig_y = x[1];
     wig_z = x[2];
     wig_n = n;
+    wig_ndom = ndom;
   }
 
   return (wig_n);
@@ -135,8 +138,8 @@ int ierr_vwind = 0;
  * If we ever implement a real 3d coordinate system, one will need to look at
  * this routine again.
  *
- * The routine checks to see whether the position for which the velocity is needed
- * and if so short-circuits the calculation returning a stored value
+ * The routine caches recent results and short-circuits the calculation if the
+ * same position in the same domain is requested again.
  *
  * vwind_xyz expects the photon position to be in the Observer frame
  * It returns the velocity in the Observer frame.
@@ -149,6 +152,7 @@ int nvwind_last = 0;
 struct vwind
 {
   int iorder;
+  int ndom;
   double v[3], pos[3];
 } xvwind[NVWIND];
 
@@ -163,10 +167,10 @@ vwind_xyz (int ndom, PhotPtr p, double v[])
   int nn, nnn[4], nelem;
   int n;
 
-  /* Check if the velocity for this position is in the buffer, and if so return that */
+  /* Check if the velocity for this position in this domain is in the buffer, and if so return that */
   for (n = 0; n < nvwind; n++)
   {
-    if (xvwind[n].pos[0] == p->x[0] && xvwind[n].pos[1] == p->x[1] && xvwind[n].pos[2] == p->x[2])
+    if (xvwind[n].ndom == ndom && xvwind[n].pos[0] == p->x[0] && xvwind[n].pos[1] == p->x[1] && xvwind[n].pos[2] == p->x[2])
     {
       v[0] = xvwind[n].v[0];
       v[1] = xvwind[n].v[1];
@@ -235,6 +239,7 @@ vwind_xyz (int ndom, PhotPtr p, double v[])
   }
 
 
+  xvwind[nvwind_last].ndom = ndom;
   xvwind[nvwind_last].pos[0] = p->x[0];
   xvwind[nvwind_last].pos[1] = p->x[1];
   xvwind[nvwind_last].pos[2] = p->x[2];

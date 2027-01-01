@@ -83,6 +83,7 @@ main (int argc, char **argv)
   /* Create test suites */
   create_matrix_test_suite ();
   create_compton_test_suite ();
+  create_wind_velocity_test_suite ();
   create_define_wind_test_suite ();
 //  create_run_mode_test_suite ();
   create_translate_test_suite ();
